@@ -52,43 +52,28 @@ exports.getById = async (req, res) => {
 
 
 exports.create = async (req, res) => {
-
   try {
-
+    // 1. Ambil userId dan productId (huruf kecil dari Postman body)
     const { userId, productId, quantity } = req.body;
 
     const product = await Product.findByPk(productId);
-
     if (!product) return res.status(404).json({ error: 'Produk tidak ditemukan' });
 
     const user = await User.findByPk(userId);
-
     if (!user) return res.status(404).json({ error: 'User tidak ditemukan' });
-
 
     const totalPrice = product.price * quantity;
 
-
+    // 2. Petakan ke kolom Sequelize yang menggunakan Huruf Kapital (UserId & ProductId)
     const transaction = await Transaction.create({
-
-      userId,
-
-      productId,
-
+      UserId: userId,      // <--- Dipetakan ke UserId
+      ProductId: productId, // <--- Dipetakan ke ProductId
       quantity,
-
       totalPrice
-
     });
 
-
     res.status(201).json(transaction);
-
   } catch (err) {
-
     res.status(500).json({ error: err.message });
-
   }
-
 };
-
